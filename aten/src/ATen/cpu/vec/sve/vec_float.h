@@ -496,6 +496,16 @@ class Vectorized<float> {
   }
 #endif
   Vectorized<float> frac() const;
+  std::pair<Vectorized<float>, Vectorized<float>> sincos() const {
+#if defined(AT_BUILD_ARM_VEC256_WITH_SLEEF)
+    auto result = Sleef_sincosfx_u35sve(values);
+    return {
+        Vectorized<float>(svget2_f32(result, 0)),
+        Vectorized<float>(svget2_f32(result, 1))};
+#else
+    return {sin(), cos()};
+#endif
+  }
 #ifdef AT_VEC_CUSTOM_MATH
   Vectorized<float> sin() const;
   Vectorized<float> sinh() const;

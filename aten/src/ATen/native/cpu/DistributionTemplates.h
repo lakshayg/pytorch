@@ -158,8 +158,9 @@ struct NormalFill16<float, Vectorized<float>::size() == 4 || Vectorized<float>::
     Vec u2 = Vec::loadu(data + 8);
     Vec radius = (minus_two_ * u1.log()).sqrt();
     Vec theta = two_pi_ * u2;
-    Vec output1 = radius * theta.cos() * std_ + mean_;
-    Vec output2 = radius * theta.sin() * std_ + mean_;
+    auto [sintheta, costheta] = theta.sincos();
+    Vec output1 = radius * costheta * std_ + mean_;
+    Vec output2 = radius * sintheta * std_ + mean_;
     output1.store(data);
     output2.store(data + 8);
   }

@@ -243,6 +243,19 @@ class VectorizedN {
     return result;
   }
 
+  std::pair<VectorizedN<T, N>, VectorizedN<T, N>> sincos() const {
+    std::pair<VectorizedN<T, N>, VectorizedN<T, N>> result;
+#ifndef _MSC_VER
+#pragma unroll
+#endif
+    for (const auto i : c10::irange(N)) {
+      auto [sine, cosine] = values[i].sincos();
+      result.first.values[i] = sine;
+      result.second.values[i] = cosine;
+    }
+    return result;
+  }
+
   VECTORIZEDN_DEFINE_UNARY_OP(isnan)
   VECTORIZEDN_DEFINE_UNARY_OP(abs)
   VECTORIZEDN_DEFINE_UNARY_OP(sgn)

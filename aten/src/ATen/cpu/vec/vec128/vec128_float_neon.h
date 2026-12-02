@@ -535,6 +535,14 @@ class Vectorized<float> {
       nextafter,
       Sleef_nextafterf4)
   Vectorized<float> frac() const;
+  std::pair<Vectorized<float>, Vectorized<float>> sincos() const {
+#if defined(AT_BUILD_ARM_VEC256_WITH_SLEEF)
+    auto result = Sleef_sincosf4_u35(values);
+    return {Vectorized<float>(result.x), Vectorized<float>(result.y)};
+#else
+    return {sin(), cos()};
+#endif
+  }
   DEFINE_SLEEF_COMPATIBLE_UNARY_ELEMENTWISE_FUNC_WITH_SLEEF_NAME(
       sin,
       Sleef_sinf4_u35)

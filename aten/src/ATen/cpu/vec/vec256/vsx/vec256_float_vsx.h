@@ -394,6 +394,13 @@ class Vectorized<float> {
   Vectorized<float> C10_ALWAYS_INLINE sin() const {
     return {Sleef_sinf4_u10(_vec0), Sleef_sinf4_u10(_vec1)};
   }
+  std::pair<Vectorized<float>, Vectorized<float>> C10_ALWAYS_INLINE sincos() const {
+    auto result0 = Sleef_sincosf4_u10(_vec0);
+    auto result1 = Sleef_sincosf4_u10(_vec1);
+    return {
+        Vectorized<float>(result0.x, result1.x),
+        Vectorized<float>(result0.y, result1.y)};
+  }
   Vectorized<float> C10_ALWAYS_INLINE sinh() const {
     return map(std::sinh);
   }

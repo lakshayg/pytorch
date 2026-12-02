@@ -867,6 +867,9 @@ struct Vectorized<T, std::enable_if_t<is_zarch_implemented<T>()>> {
   Vectorized<T> sin() const {
     return mapSleef(Sleef_sinf4_u10, Sleef_sind2_u10);
   }
+  std::pair<Vectorized<T>, Vectorized<T>> sincos() const {
+    return {sin(), cos()};
+  }
   // Sleef sinhf/coshf overflow for large float inputs where std::sinh/cosh
   // return finite results, because Sleef uses float-range intermediates
   // internally while the scalar C library uses double precision.

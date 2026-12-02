@@ -37,6 +37,8 @@ namespace {
     template <typename T>
     class Trigonometric : public ::testing::Test {};
     template <typename T>
+    class SinCos : public ::testing::Test {};
+    template <typename T>
     class ErrorFunctions : public ::testing::Test {};
     template <typename T>
     class Exponents : public ::testing::Test {};
@@ -83,6 +85,8 @@ namespace {
     template <typename T>
     class VecMaskTests : public ::testing::Test {};
     using RealFloatTestedTypes = ::testing::Types<vfloat, vdouble>;
+    using SinCosTestedTypes = ::testing::Types<
+        vfloat, at::vec::VectorizedN<float, 1>, at::vec::VectorizedN<float, 2>>;
     using RealFloatReducedFloatTestedTypes = ::testing::Types<vfloat, vdouble, vBFloat16, vHalf>;
     using FloatTestedTypes = ::testing::Types<vfloat, vdouble, vcomplex, vcomplexDbl>;
     using ALLTestedTypes = ::testing::Types<vfloat, vdouble, vcomplex, vlong, vint, vshort, vqint8, vquint8, vqint>;
@@ -115,6 +119,7 @@ namespace {
 #endif
     TYPED_TEST_SUITE(FractionAndRemainderReal, RealFloatTestedTypes);
     TYPED_TEST_SUITE(Trigonometric, RealFloatTestedTypes);
+    TYPED_TEST_SUITE(SinCos, SinCosTestedTypes);
     TYPED_TEST_SUITE(ErrorFunctions, RealFloatTestedTypes);
     TYPED_TEST_SUITE(Exponents, RealFloatTestedTypes);
     TYPED_TEST_SUITE(Hyperbolic, RealFloatTestedTypes);
@@ -458,6 +463,36 @@ namespace {
             RESOLVE_OVERLOAD(std::cos),
             [](vec v) { return v.cos(); },
             test_case);
+    }
+    TYPED_TEST(SinCos, Accuracy) {
+        using vec = TypeParam;
+        auto sine_case = TestingCase<vec>::getBuilder()
+            .addDomain(CheckWithinDomains<float>{ { {-4096, 4096}}, true, 1.2e-7f})
+            .addDomain(CheckWithinDomains<float>{ { {-8192, 8192}}, true, 3.0e-7f})
+            .setTrialCount(8000)
+            .setTestSeed(TestSeed());
+        auto cosine_case = sine_case;
+        for (float value : {
+                0.0f, -0.0f,
+                std::numeric_limits<float>::denorm_min(),
+                std::numeric_limits<float>::max(),
+                std::numeric_limits<float>::lowest(),
+                std::numeric_limits<float>::infinity(),
+                -std::numeric_limits<float>::infinity(),
+                std::numeric_limits<float>::quiet_NaN()}) {
+            sine_case.addCustom({{value}, std::sin(value)});
+            cosine_case.addCustom({{value}, std::cos(value)});
+        }
+        test_unary<vec>(
+            NAME_INFO(sincos sine),
+            RESOLVE_OVERLOAD(std::sin),
+            [](vec v) { return v.sincos().first; },
+            sine_case);
+        test_unary<vec>(
+            NAME_INFO(sincos cosine),
+            RESOLVE_OVERLOAD(std::cos),
+            [](vec v) { return v.sincos().second; },
+            cosine_case);
     }
     TYPED_TEST(Trigonometric, Tan) {
         using vec = TypeParam;

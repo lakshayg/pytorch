@@ -28,6 +28,7 @@
 #include <functional>
 #include <ostream>
 #include <type_traits>
+#include <utility>
 
 #include <ATen/NumericUtils.h>
 #include <ATen/cpu/vec/intrinsics.h>
@@ -669,6 +670,9 @@ struct Vectorized {
   }
   Vectorized<T> sin() const {
     return map(std::sin);
+  }
+  std::pair<Vectorized<T>, Vectorized<T>> sincos() const {
+    return {sin(), cos()};
   }
   Vectorized<T> sinh() const {
     return map(std::sinh);

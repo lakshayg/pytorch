@@ -480,6 +480,10 @@ class Vectorized<float> {
   }
 #endif
   Vectorized<float> frac() const;
+  std::pair<Vectorized<float>, Vectorized<float>> sincos() const {
+    auto result = Sleef_sincosf16_u35(values);
+    return {Vectorized<float>(result.x), Vectorized<float>(result.y)};
+  }
 #ifdef AT_VEC_CUSTOM_MATH
   Vectorized<float> sin() const;
   Vectorized<float> sinh() const;
